@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KaimDev — J2ME Game Porting to Android</title>
+<meta name="description" content="KaimDev ports classic J2ME (Java ME) games to native Android APKs with touchscreen controls, map editors, game translation, and modding tools.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7490'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --card:#12203a; --line:#1e3357;
+    --text:#e6edf7; --muted:#9db2cc; --accent:#22d3ee; --accent2:#0e7490;
+    --ok:#34d399; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:1.25rem;letter-spacing:.3px;color:var(--text)}
+  .logo span{color:var(--accent)}
+  .nav nav{display:flex;gap:20px;flex-wrap:wrap}
+  .nav nav a{color:var(--muted);font-size:.95rem}
+  .nav nav a:hover{color:var(--text);text-decoration:none}
+  .btn{display:inline-block;background:var(--accent2);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;border:1px solid var(--accent);transition:transform .15s ease,background .15s ease}
+  .btn:hover{background:#155e75;text-decoration:none;transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.ghost:hover{background:rgba(34,211,238,.08)}
+  .hero{padding:84px 0 64px;background:radial-gradient(900px 420px at 80% -10%,rgba(34,211,238,.16),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg))}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:.8rem;margin-bottom:14px}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:18px}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p.lead{color:var(--muted);font-size:1.12rem;max-width:680px;margin-bottom:30px}
+  .hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .hero .note{margin-top:18px;color:var(--muted);font-size:.92rem}
+  section{padding:64px 0}
+  section.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  h2{font-size:clamp(1.5rem,3.4vw,2rem);margin-bottom:10px}
+  .sub{color:var(--muted);max-width:700px;margin-bottom:36px}
+  .grid{display:grid;gap:20px}
+  .grid.cols3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .grid.cols2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .card h3{font-size:1.12rem;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:.97rem}
+  .card .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent2);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+  .card p.price{font-size:2rem;font-weight:800;color:var(--text);margin:6px 0 2px}
+  .price small{font-size:.95rem;color:var(--muted);font-weight:500}
+  .card ul{list-style:none;margin:16px 0 22px}
+  .card ul li{padding:6px 0 6px 26px;position:relative;color:var(--muted);font-size:.96rem}
+  .card ul li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+  .card.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 18px 40px rgba(0,0,0,.35)}
+  .steps{counter-reset:step}
+  .step{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .num{counter-increment:step;flex:0 0 44px;height:44px;border-radius:50%;background:var(--accent2);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+  .step .num::before{content:counter(step)}
+  .step h3{margin-bottom:4px;font-size:1.05rem}
+  .step p{color:var(--muted);font-size:.97rem}
+  .cta-band{text-align:center;padding:72px 0;background:radial-gradient(700px 320px at 50% 0%,rgba(34,211,238,.14),transparent 65%)}
+  .cta-band p{color:var(--muted);max-width:560px;margin:0 auto 28px}
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:.92rem}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:560px){
+    .hero{padding:56px 0 44px}
+    section{padding:48px 0}
+    .nav nav{gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top">Kaim<span>Dev</span></a>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#projects">Projects</a>
+      <a href="#process">How it works</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap">
+      <p class="kicker">Halo — welcome to KaimDev</p>
+      <h1>Classic J2ME games,<br>reborn as <span class="hl">native Android apps</span>.</h1>
+      <p class="lead">I port Java ME (J2ME) mobile games to Android with real touchscreen controls — no clunky emulator keypad. Your old favorite game, playable on a modern phone the way it deserves.</p>
+      <div class="cta">
+        <a class="btn" href="https://www.fiverr.com/kaimdev1/port-your-j2me-java-game-to-android-apk-with-touchscreen-controls" target="_blank" rel="noopener">Order on Fiverr</a>
+        <a class="btn ghost" href="#projects">See what I build</a>
+      </div>
+      <p class="note">Single-player ports, game translation, map tools &amp; modding helpers.</p>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>Services</h2>
+      <p class="sub">Focused, honest work on retro mobile games — from a straight port to the tools around it.</p>
+      <div class="grid cols3">
+        <div class="card">
+          <span class="tag">Main service</span>
+          <h3>J2ME → Android porting</h3>
+          <p>Your .jar game rebuilt as a native Android APK. Directional-keypad controls become proper touchscreen controls, and functions the keypad never covered get clear in-game icons.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Translation</span>
+          <h3>Game translation</h3>
+          <p>Full in-game text translation (for example into Indonesian) with layout checks, so menus and dialogs still fit the screen after translation.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Tools</span>
+          <h3>Map editors &amp; modding tools</h3>
+          <p>Custom map editors, map generators, save editors and other helper tools that make a classic game yours again — built around the game's own data formats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="alt">
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <p class="sub">Simple packages for J2ME-to-Android porting, ordered safely through Fiverr.</p>
+      <div class="grid cols3">
+        <div class="card">
+          <h3>Basic</h3>
+          <p class="price">$10</p>
+          <p><small>7-day delivery · 1 revision</small></p>
+          <ul>
+            <li>One J2ME game ported to Android APK</li>
+            <li>Touchscreen controls</li>
+            <li>Installable APK file</li>
+          </ul>
+          <a class="btn ghost" href="https://www.fiverr.com/kaimdev1/port-your-j2me-java-game-to-android-apk-with-touchscreen-controls" target="_blank" rel="noopener">Choose Basic</a>
+        </div>
+        <div class="card featured">
+          <span class="tag">Most popular</span>
+          <h3>Standard</h3>
+          <p class="price">$25</p>
+          <p><small>10-day delivery · 2 revisions</small></p>
+          <ul>
+            <li>Everything in Basic</li>
+            <li>Polished control layout &amp; icons</li>
+            <li>Extra testing on real devices</li>
+          </ul>
+          <a class="btn" href="https://www.fiverr.com/kaimdev1/port-your-j2me-java-game-to-android-apk-with-touchscreen-controls" target="_blank" rel="noopener">Choose Standard</a>
+        </div>
+        <div class="card">
+          <h3>Premium</h3>
+          <p class="price">$50</p>
+          <p><small>14-day delivery · 3 revisions</small></p>
+          <ul>
+            <li>Everything in Standard</li>
+            <li>Deeper fixes &amp; improvements</li>
+            <li>Priority support during delivery</li>
+          </ul>
+          <a class="btn ghost" href="https://www.fiverr.com/kaimdev1/port-your-j2me-java-game-to-android-apk-with-touchscreen-controls" target="_blank" rel="noopener">Choose Premium</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <p class="sub">The kind of work behind KaimDev — deep dives into how classic mobile games actually run.</p>
+      <div class="grid cols2">
+        <div class="card">
+          <span class="tag">Native port</span>
+          <h3>Strategy game, fully native</h3>
+          <p>A classic J2ME real-time strategy game rebuilt as a native Android app: GPU rendering at 50–60 FPS, touchscreen command controls, custom-map loading from phone storage, and save/load that survives updates.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Map tools</span>
+          <h3>Map editor &amp; generator</h3>
+          <p>Editors and generators that read and write the game's own map format, so new battlefields can be designed on a phone and loaded straight into the game.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Translation</span>
+          <h3>Full game localization</h3>
+          <p>Complete translation of a J2ME strategy title — thousands of strings — with font and layout adjustments so nothing overflows its dialog box.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Modding tools</span>
+          <h3>Save &amp; data tools</h3>
+          <p>Small, focused utilities: save editors, asset inspectors, and test harnesses that verify a port behaves exactly like the original, tick by tick.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="alt">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">No surprises — you always know what stage your game is at.</p>
+      <div class="steps">
+        <div class="step"><div class="num"></div><div>
+          <h3>Send your game</h3>
+          <p>Message me on Fiverr with your .jar file (or its name) and what you want: a straight port, translation, or extra tools.</p>
+        </div></div>
+        <div class="step"><div class="num"></div><div>
+          <h3>Feasibility check</h3>
+          <p>I inspect the game first and tell you honestly what can be done, what it costs, and how long it takes — before you pay for the full job.</p>
+        </div></div>
+        <div class="step"><div class="num"></div><div>
+          <h3>Port &amp; test</h3>
+          <p>The game is rebuilt for Android with touchscreen controls, then tested against the original's behavior so gameplay stays faithful.</p>
+        </div></div>
+        <div class="step"><div class="num"></div><div>
+          <h3>Delivery &amp; revisions</h3>
+          <p>You receive the installable APK plus a short test checklist. Revisions in your package cover fixes and control tweaks.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-band" id="contact">
+    <div class="wrap">
+      <h2>Have a J2ME game in mind?</h2>
+      <p>Send me the game's name or file on Fiverr and I'll check what's possible. Terima kasih sudah mampir — thanks for stopping by.</p>
+      <a class="btn" href="https://www.fiverr.com/kaimdev1/port-your-j2me-java-game-to-android-apk-with-touchscreen-controls" target="_blank" rel="noopener">Message KaimDev on Fiverr</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> KaimDev · kaimdev.my.id</span>
+    <span>J2ME → Android porting · translation · map tools</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
